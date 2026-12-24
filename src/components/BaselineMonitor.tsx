@@ -171,6 +171,9 @@ export const BaselineMonitor: React.FC<BaselineMonitorProps> = ({
   );
   const [triggerPromptDismissedUntil, setTriggerPromptDismissedUntil] = useState<number>(0);
   const [preAuthorizedAutoPrompt, setPreAuthorizedAutoPrompt] = useState<boolean>(true);
+  const [autoPlayOnShift, setAutoPlayOnShift] = useState<boolean>(false);
+  const prevTriggerActiveRef = useRef<boolean>(false);
+  const lastAutoPlayMsRef = useRef<number>(0);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -698,12 +701,28 @@ export const BaselineMonitor: React.FC<BaselineMonitorProps> = ({
 
   const confidencePassed = (latest?.confidence ?? 0) >= baseline.confidenceThreshold;
   const elevationDetected = deltaPct >= baseline.elevationThresholdPct;
+  const validShiftActive = !isCalibrating && confidencePassed && elevationDetected;
   const shouldShowConsentPrompt =
     preAuthorizedAutoPrompt &&
-    !isCalibrating &&
-    confidencePassed &&
-    elevationDetected &&
+    validShiftActive &&
     Date.now() > triggerPromptDismissedUntil;
+
+  useEffect(() => {
+    const wasActive = prevTriggerActiveRef.current;
+    prevTriggerActiveRef.current = validShiftActive;
+    if (!autoPlayOnShift || !validShiftActive || wasActive || !selectedAffirmation) return;
+    if (playingAffirmationId === selectedAffirmation.id) return;
+    const now = Date.now();
+    if (now - lastAutoPlayMsRef.current < 15000) return;
+    lastAutoPlayMsRef.current = now;
+    onPlayAffirmation(selectedAffirmation);
+  }, [
+    autoPlayOnShift,
+    validShiftActive,
+    selectedAffirmation,
+    playingAffirmationId,
+    onPlayAffirmation,
+  ]);
 
   // Chart geometry
   const chartWidth = 680;
@@ -1009,14 +1028,14 @@ export const BaselineMonitor: React.FC<BaselineMonitorProps> = ({
               </select>
             </div>
 
-            <div className="flex flex-col justify-end">
+            <div className="flex flex-col justify-end gap-2">
               <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-800">
                     Consent Prompt on Shift
                   </p>
                   <p className="text-xs text-slate-500 truncate">
-                    Ask before playing audio
+                    Show confirmation banner on shift
                   </p>
                 </div>
                 <button
@@ -1035,8 +1054,39 @@ export const BaselineMonitor: React.FC<BaselineMonitorProps> = ({
                   />
                 </button>
               </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-800">
+                    Auto-Play on Trigger
+                  </p>
+                  <p className="text-xs text-slate-500 truncate">
+                    Pre-authorize audio playback on shift
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoPlayOnShift}
+                  onClick={() => setAutoPlayOnShift((v) => !v)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                    autoPlayOnShift ? 'bg-teal-700' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                      autoPlayOnShift ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
           </div>
+          {sourceMode === 'camera' && cameraActive && !baseline.calibratedAt && (
+            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+              Run <strong>Calibrate Baseline (15s)</strong> while resting so live pulse readings are compared against your own BPM instead of the default 100.0 index.
+            </p>
+          )}
         </div>
 
         {/* Right: Camera Consent Gate / Sandbox Controls */}
