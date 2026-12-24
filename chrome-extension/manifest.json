@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Peace Check & Reframe",
+  "version": "1.0.0",
+  "description": "One-click Hermit Mode tab softening, grounding affirmations, scripture, and CloudFront audio synced with Peace Check • SmartSpectra Shield.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "https://d395xot9dm10yg.cloudfront.net/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Peace Check & Reframe"
+  }
+}

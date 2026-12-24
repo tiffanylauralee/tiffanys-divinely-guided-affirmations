@@ -1,0 +1,11 @@
+{
+  "name": "Remix Remix Remix Remix Tiffany Voice Companion",
+  "description": "Consent-first baseline wellness indicator monitor, Tiffany Voice affirmation studio, and Chromebook SmartSpectra readiness workspace.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

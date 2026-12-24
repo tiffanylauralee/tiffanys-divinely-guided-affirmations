@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peace Check &amp; Reframe</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header class="header">
+        <h1 class="title">Peace Check &amp; Reframe</h1>
+        <p id="status" class="status">Connecting to SmartSpectra Shield...</p>
+      </header>
+
+      <section class="drop" aria-live="polite">
+        <p id="affirmation" class="affirmation"></p>
+        <p id="scripture" class="scripture"></p>
+      </section>
+
+      <div class="actions">
+        <button id="newBtn" type="button" class="btn btn-secondary">
+          New Word &amp; Verse
+        </button>
+        <button id="playBtn" type="button" class="btn btn-secondary">
+          Play Affirmation
+        </button>
+        <button id="hermitBtn" type="button" class="btn btn-primary">
+          Toggle Hermit Mode
+        </button>
+      </div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
