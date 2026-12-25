@@ -171,7 +171,7 @@ export const BaselineMonitor: React.FC<BaselineMonitorProps> = ({
   );
   const [triggerPromptDismissedUntil, setTriggerPromptDismissedUntil] = useState<number>(0);
   const [preAuthorizedAutoPrompt, setPreAuthorizedAutoPrompt] = useState<boolean>(true);
-  const [autoPlayOnShift, setAutoPlayOnShift] = useState<boolean>(false);
+  const [autoPlayOnShift, setAutoPlayOnShift] = useState<boolean>(true);
   const prevTriggerActiveRef = useRef<boolean>(false);
   const lastAutoPlayMsRef = useRef<number>(0);
 
@@ -1068,7 +1068,14 @@ export const BaselineMonitor: React.FC<BaselineMonitorProps> = ({
                   type="button"
                   role="switch"
                   aria-checked={autoPlayOnShift}
-                  onClick={() => setAutoPlayOnShift((v) => !v)}
+                  onClick={() => {
+                    const next = !autoPlayOnShift;
+                    setAutoPlayOnShift(next);
+                    if (next && validShiftActive && selectedAffirmation) {
+                      lastAutoPlayMsRef.current = Date.now();
+                      onPlayAffirmation(selectedAffirmation);
+                    }
+                  }}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
                     autoPlayOnShift ? 'bg-teal-700' : 'bg-slate-300'
                   }`}
@@ -1356,6 +1363,11 @@ export const BaselineMonitor: React.FC<BaselineMonitorProps> = ({
                     setSandboxLighting(0.9);
                     setSandboxStillness(0.92);
                     setTriggerPromptDismissedUntil(0);
+                    prevTriggerActiveRef.current = true;
+                    if (autoPlayOnShift && selectedAffirmation) {
+                      lastAutoPlayMsRef.current = Date.now();
+                      onPlayAffirmation(selectedAffirmation);
+                    }
                   }}
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                 >

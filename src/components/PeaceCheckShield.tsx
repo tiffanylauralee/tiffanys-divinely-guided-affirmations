@@ -13,6 +13,7 @@ import {
   Volume2,
   Wind,
   X,
+  Zap,
 } from 'lucide-react';
 import { CLOUDFRONT_AUDIO_BASE_URL, CLOUDFRONT_AUDIO_TRACKS } from '../data/defaults';
 import { AlexaSyncSnapshot, CloudFrontAudioTrack, PeaceCheckResponse } from '../types';
@@ -69,6 +70,7 @@ export const PeaceCheckShield: React.FC = () => {
   const [audioError, setAudioError] = useState<string | null>(null);
   const [lastHandshakeJson, setLastHandshakeJson] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [demoTriggered, setDemoTriggered] = useState<boolean>(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hermitOverlayRef = useRef<HTMLDivElement | null>(null);
@@ -161,12 +163,17 @@ export const PeaceCheckShield: React.FC = () => {
     if (!status?.hermitMode) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        void updateSettings({ hermitMode: false });
+        audioRef.current?.pause();
+        const resetPatch = demoTriggered
+          ? { hermitMode: false, simulateElevatedStress: false }
+          : { hermitMode: false };
+        setDemoTriggered(false);
+        void updateSettings(resetPatch);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [status?.hermitMode, updateSettings]);
+  }, [status?.hermitMode, demoTriggered, updateSettings]);
 
   const logSyncEvent = useCallback(
     async (payload: {
@@ -200,7 +207,7 @@ export const PeaceCheckShield: React.FC = () => {
     setSelectedTrack(track);
     setAudioError(null);
 
-    if (track.dropId !== null) {
+    if (track.dropId !== null && track.dropId !== status?.recommendedDropId) {
       void updateSettings({ recommendedDropId: track.dropId });
     }
 
@@ -278,6 +285,57 @@ export const PeaceCheckShield: React.FC = () => {
     CLOUDFRONT_AUDIO_TRACKS.find((t) => t.dropId === (status?.recommendedDropId ?? 1)) ??
     selectedTrack;
 
+  const handleRunFullSimulation = async () => {
+    const track = recommendedTrack;
+    const dropId = track.dropId ?? status?.recommendedDropId ?? 1;
+    setBusyAction('demo');
+    setDemoTriggered(true);
+    setSelectedTrack(track);
+    setAudioError(null);
+
+    // Start CloudFront playback immediately inside the click gesture
+    if (audioRef.current) {
+      audioRef.current.src = track.url;
+      audioRef.current.load();
+      audioRef.current.play().catch(() => {
+        setAudioError(
+          `Could not auto-play ${track.fileName}. Press play in the audio bar below to stream from CloudFront.`
+        );
+      });
+    }
+
+    try {
+      const res = await fetch('/api/peace-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'chrome-extension',
+          dropId,
+          hermitMode: true,
+          simulateElevatedStress: true,
+          timestamp: new Date().toISOString(),
+        }),
+      });
+      if (!res.ok) throw new Error('Simulation trigger failed.');
+      const data = (await res.json()) as PeaceCheckResponse;
+      setStatus(data);
+      setLastHandshakeJson(JSON.stringify(data, null, 2));
+      setFetchError(null);
+      await loadSnapshot();
+    } catch (err) {
+      setDemoTriggered(false);
+      setFetchError(err instanceof Error ? err.message : 'Simulation trigger failed.');
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleResetSimulation = async () => {
+    audioRef.current?.pause();
+    setDemoTriggered(false);
+    await updateSettings({ simulateElevatedStress: false, hermitMode: false });
+  };
+
   const isElevated = status?.elevatedStress ?? false;
   const isHermit = status?.hermitMode ?? false;
   const isSimulating = status?.simulateElevatedStress ?? false;
@@ -337,9 +395,15 @@ export const PeaceCheckShield: React.FC = () => {
           <button
             type="button"
             disabled={busyAction === 'settings'}
-            onClick={() =>
-              void updateSettings({ simulateElevatedStress: !isSimulating })
-            }
+            onClick={() => {
+              const nextSim = !isSimulating;
+              void updateSettings({ simulateElevatedStress: nextSim });
+              if (nextSim) {
+                void handleSelectAndPlayTrack(recommendedTrack, true);
+              } else {
+                audioRef.current?.pause();
+              }
+            }}
             className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 ${
               isSimulating
                 ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
@@ -352,11 +416,55 @@ export const PeaceCheckShield: React.FC = () => {
           <button
             type="button"
             disabled={busyAction === 'settings'}
-            onClick={() => void updateSettings({ hermitMode: !isHermit })}
+            onClick={() => {
+              const nextHermit = !isHermit;
+              void updateSettings({ hermitMode: nextHermit });
+              if (nextHermit) {
+                void handleSelectAndPlayTrack(recommendedTrack, true);
+              } else {
+                audioRef.current?.pause();
+              }
+            }}
             className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
           >
             <EyeOff className="h-3.5 w-3.5" />
             {isHermit ? 'Exit Hermit Mode' : 'Test Hermit Mode'}
+          </button>
+        </div>
+      </section>
+
+      {/* Dedicated One-Click Simulation Trigger */}
+      <section className="rounded-xl border border-teal-200 bg-teal-50/50 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-0.5 min-w-0">
+          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <Zap className="h-4 w-4 text-teal-700 shrink-0" />
+            One-Click Stress Simulation
+          </h3>
+          <p className="text-xs text-slate-600">
+            Instantly flips <span className="font-mono">elevatedStress: true</span> for the Chrome extension Hermit Mode blur, starts{' '}
+            <span className="font-medium text-slate-800">{recommendedTrack.label}</span> from CloudFront, and opens the reset screen—no camera needed.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {(isSimulating || isHermit) && (
+            <button
+              type="button"
+              disabled={busyAction === 'settings' || busyAction === 'demo'}
+              onClick={() => void handleResetSimulation()}
+              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              Reset Simulation
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={busyAction === 'demo'}
+            onClick={() => void handleRunFullSimulation()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+          >
+            <Zap className="h-3.5 w-3.5" />
+            {busyAction === 'demo' ? 'Triggering…' : 'Trigger Demo Simulation'}
           </button>
         </div>
       </section>
@@ -785,11 +893,18 @@ export const PeaceCheckShield: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => void updateSettings({ hermitMode: false })}
+                onClick={() => {
+                  audioRef.current?.pause();
+                  const resetPatch = demoTriggered
+                    ? { hermitMode: false, simulateElevatedStress: false }
+                    : { hermitMode: false };
+                  setDemoTriggered(false);
+                  void updateSettings(resetPatch);
+                }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <X className="h-4 w-4" />
-                Exit Hermit Mode
+                {demoTriggered ? 'Reset & Exit Simulation' : 'Exit Hermit Mode'}
               </button>
             </div>
 

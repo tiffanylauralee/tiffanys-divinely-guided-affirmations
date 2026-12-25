@@ -52,7 +52,7 @@ function loadFromStorage<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState<NavSection>('environment');
+  const [activeSection, setActiveSection] = useState<NavSection>('shield');
 
   const [affirmations, setAffirmations] = useState<AffirmationItem[]>(() =>
     loadFromStorage(STORAGE_KEYS.affirmations, INITIAL_AFFIRMATIONS)
