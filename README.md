@@ -3,7 +3,7 @@
 Part of the **Tiffany Voice / Healing Out Loud** wellness ecosystem, **Peace Check • SmartSpectra Shield** connects contactless wellness sensing from `@smartspectra/node-sdk` with a Manifest V3 Chrome extension (*Peace Check & Reframe*) and the live *Tiffany's Voice* Amazon Alexa skill.
 
 - **Live Web Companion Preview:** https://ais-pre-o2sbrvpwolwv5243bxbeyz-179123288700.us-east1.run.app
-- **GitHub Repository:** `https://github.com/<your-username>/tiffanys-divinely-guided-affirmations` *(replace `<your-username>` with your GitHub username)*
+- **GitHub Repository:** https://github.com/tiffanylauralee/tiffanys-divinely-guided-affirmations
 
 > **Wellbeing Notice:** This project is designed strictly for general mindfulness, stress awareness, and digital wellbeing. It is **not** intended for medical diagnosis, treatment, or clinical decision-making.
 
@@ -32,13 +32,13 @@ Part of the **Tiffany Voice / Healing Out Loud** wellness ecosystem, **Peace Che
 ### 1. Run the Web App & SmartSpectra Bridge
 
 ```bash
-git clone https://github.com/<your-username>/tiffanys-divinely-guided-affirmations.git
+git clone https://github.com/tiffanylauralee/tiffanys-divinely-guided-affirmations.git
 cd tiffanys-divinely-guided-affirmations
 npm install
-cp .env.example .env
+cp .env.example .env.local
 ```
 
-Edit `.env` and add your server-side API key (never prefix with `VITE_`):
+Edit `.env.local` (or `.env`) and add your server-side API key (never prefix with `VITE_`):
 
 ```env
 PRESAGE_API_KEY="your_presage_api_key_here"
@@ -77,5 +77,5 @@ All bridge routes enable CORS for `chrome-extension://` requests:
 - **Explicit Opt-In Camera Consent:** Camera sensing in the **Baseline Monitor** only starts when the user explicitly triggers a session. Users can also test the full workflow without a camera using **Trigger Demo Simulation** or **Simulate Elevated Stress**.
 - **No Video or Biometric Storage:** Webcam frames are processed transiently in memory during an active session and are never recorded, saved to disk, or persisted to a database.
 - **Minimal Session Metadata & Automatic Deletion:** Only non-identifying session events (selected drop ID, timestamp, channel, and Hermit Mode state) are kept temporarily in memory (capped at 25 entries) and cleared automatically when the server restarts. Affirmation clips recorded in **Tiffany Voice Studio** and pacer settings remain local in the browser (`IndexedDB` / `localStorage`) and can be deleted anytime.
-- **SDK Telemetry & API Key Isolation:** `PRESAGE_API_KEY` stays strictly in the server's `.env` file and is never exposed to the browser or Chrome extension. `@smartspectra/node-sdk` communicates with Presage only as required for API key authentication and SDK operation.
+- **SDK Telemetry & API Key Isolation:** `PRESAGE_API_KEY` stays strictly in the server's `.env.local` (or `.env`) file and is never exposed to the browser or Chrome extension. `@smartspectra/node-sdk` communicates with Presage only as required for API key authentication and SDK operation.
 - **External Services:** Pre-recorded MP3 affirmations stream directly from Amazon CloudFront (`https://d395xot9dm10yg.cloudfront.net`) alongside the standalone *Tiffany's Voice* Alexa skill. No personal or biometric data is sent to CloudFront, Alexa, advertisers, or third-party AI services.
