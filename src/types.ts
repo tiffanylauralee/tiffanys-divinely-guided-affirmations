@@ -134,6 +134,8 @@ export interface CloudFrontAudioTrack {
   fileName: string;
   url: string;
   category: 'greeting' | 'affirmation' | 'goodbye';
+  affirmationText?: string;
+  scripture?: string;
 }
 
 export interface PeaceCheckResponse {

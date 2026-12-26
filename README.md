@@ -10,11 +10,12 @@ Part of the **Tiffany Voice / Healing Out Loud** wellness ecosystem, **Peace Che
 ## What's Inside
 
 - **Web App & SmartSpectra Bridge (React 19 + Vite + Express + `@smartspectra/node-sdk`)**
-  - **Peace Check Shield (default landing tab):** Displays pulse/breathing status, `PRESAGE_API_KEY` configured flag, a dedicated **One-Click Stress Simulation (`Trigger Demo Simulation`)** button that instantly plays the recommended CloudFront affirmation, enables `elevatedStress: true` and `hermitMode: true` for Chrome extension tab blur, updates the sync feed, and opens the reset overlay (`Reset & Exit Simulation` or `Esc` resets everything). Also includes a **Simulate Elevated Stress** toggle, **Test Hermit Mode**, a CloudFront player for all 11 audio tracks (`greeting.mp3`, `affirmation_01.mp3`–`affirmation_09.mp3`, `goodbye.mp3`), a Chrome extension handshake tester, and the live Alexa sync feed.
-  - **Baseline Monitor:** Opt-in camera monitoring via `@smartspectra/node-sdk` (with a browser optical estimate fallback when GPU/Vulkan drivers are unavailable), **Auto-Play on Trigger** (on by default with a 15-second cooldown) alongside **Consent Prompt on Shift**, a 15-second resting calibration check, and a customizable **Guided Breathing Pacer** ring.
+  - **Peace Check Shield (default landing tab):** Combines everything judges need on the main screen without digging through tabs—an explicit opt-in camera consent checkbox + **Start Peace Check / Camera Consent** button (unlocks HTML5/Web Audio immediately inside the click gesture), live SmartSpectra `<video>` feed with real-time **Pulse (BPM)** and **Breathing Rate (RPM)** (with browser optical fallback when Vulkan GPU drivers are absent), automatic next-track CloudFront affirmation playback (`affirmation_01.mp3`–`affirmation_09.mp3`) with matching affirmation text and Bible verse on screen whenever live readings cross the threshold or during simulation, a **Play / Next Affirmation** manual backup button, **Trigger Demo Simulation**, **Simulate Elevated Stress**, **Test Hermit Mode**, all 11 CloudFront tracks, a Chrome extension handshake tester, and the live Alexa sync feed.
+  - **Baseline Monitor:** Extended baseline-relative chart, **Auto-Play on Trigger** (on by default with a 15-second cooldown) alongside **Consent Prompt on Shift**, a 15-second resting calibration check, and a customizable **Guided Breathing Pacer** ring.
   - **Environment & SDK:** Verifies Node.js/camera readiness, server-side `PRESAGE_API_KEY` presence, and runs a live SmartSpectra SDK probe (including Vulkan GPU availability).
   - **Tiffany Voice Studio:** Record, upload, manage, and preview affirmation clips stored locally in your browser (`IndexedDB`).
   - **Milestone 1:** Interactive setup, consent, and integration checklist.
+  - **Persistent Wellbeing Footer:** Displays the non-medical digital wellbeing and zero-storage privacy notice across every screen.
 - **Chrome Extension (`chrome-extension/` — Manifest V3)**
   - One-click **Hermit Mode** (`filter: blur(8px)` on the active tab), 5 grounding affirmations and scriptures, CloudFront MP3 playback, live sync with `/api/peace-check`, auto-blur on elevated stress, and graceful offline standalone mode.
 - **Alexa Skill Sync (`/api/alexa-sync`)**
@@ -79,3 +80,11 @@ All bridge routes enable CORS for `chrome-extension://` requests:
 - **Minimal Session Metadata & Automatic Deletion:** Only non-identifying session events (selected drop ID, timestamp, channel, and Hermit Mode state) are kept temporarily in memory (capped at 25 entries) and cleared automatically when the server restarts. Affirmation clips recorded in **Tiffany Voice Studio** and pacer settings remain local in the browser (`IndexedDB` / `localStorage`) and can be deleted anytime.
 - **SDK Telemetry & API Key Isolation:** `PRESAGE_API_KEY` stays strictly in the server's `.env.local` (or `.env`) file and is never exposed to the browser or Chrome extension. `@smartspectra/node-sdk` communicates with Presage only as required for API key authentication and SDK operation.
 - **External Services:** Pre-recorded MP3 affirmations stream directly from Amazon CloudFront (`https://d395xot9dm10yg.cloudfront.net`) alongside the standalone *Tiffany's Voice* Alexa skill. No personal or biometric data is sent to CloudFront, Alexa, advertisers, or third-party AI services.
+
+## Tiffany Voice Ecosystem
+
+- **GitHub Repository:** https://github.com/tiffanylauralee/tiffanys-divinely-guided-affirmations
+- **Live Web Companion Preview:** https://ais-pre-o2sbrvpwolwv5243bxbeyz-179123288700.us-east1.run.app
+- **Shared CloudFront Audio Library:** https://d395xot9dm10yg.cloudfront.net (`greeting.mp3`, `affirmation_01.mp3`–`affirmation_09.mp3`, `goodbye.mp3`)
+- **Live Amazon Alexa Skill:** Say *"Alexa, open Tiffany's voice"* (Amazon Alexa Skills Store)
+- **Chrome Extension (Manifest V3):** Included in [`chrome-extension/`](./chrome-extension/)
