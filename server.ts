@@ -1,3 +1,4 @@
+import { execFile } from 'child_process';
 import dotenv from 'dotenv';
 import express from 'express';
 import fs from 'fs';
@@ -1682,6 +1683,154 @@ async function createServer() {
       history: shieldState.syncHistory,
     });
   });
+
+  app.get('/api/demo-video/download', (_req, res) => {
+    const candidates = [
+      path.resolve(__dirname, 'src', 'assets', 'demo', 'peace-check-smartspectra-demo.mp4'),
+      path.resolve(__dirname, 'dist', 'src', 'assets', 'demo', 'peace-check-smartspectra-demo.mp4'),
+    ];
+    const videoPath = candidates.find((p) => fs.existsSync(p));
+    if (!videoPath) {
+      res.status(404).json({ ok: false, error: 'Polished demo video not found.' });
+      return;
+    }
+    res.download(videoPath, 'peace-check-smartspectra-demo.mp4');
+  });
+
+  app.post(
+    '/api/demo-video/merge',
+    express.raw({
+      type: ['audio/*', 'video/webm', 'video/mp4', 'application/octet-stream'],
+      limit: '45mb',
+    }),
+    (req, res) => {
+      const videoCandidates = [
+        path.resolve(__dirname, 'src', 'assets', 'demo', 'peace-check-smartspectra-demo.mp4'),
+        path.resolve(__dirname, 'dist', 'src', 'assets', 'demo', 'peace-check-smartspectra-demo.mp4'),
+      ];
+      const baseVideoPath = videoCandidates.find((p) => fs.existsSync(p));
+      if (!baseVideoPath) {
+        res.status(404).json({ ok: false, error: 'Base polished demo video not found.' });
+        return;
+      }
+
+      const audioBuf = req.body;
+      if (!Buffer.isBuffer(audioBuf) || audioBuf.length < 1024) {
+        res.status(400).json({
+          ok: false,
+          error: 'Please upload or record a valid audio file (at least 1 KB).',
+        });
+        return;
+      }
+
+      const parseClamped = (raw: unknown, fallback: number, min: number, max: number) => {
+        const n = typeof raw === 'string' ? Number.parseFloat(raw) : Number.NaN;
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      };
+
+      const voiceVolume = parseClamped(req.query.voiceVolume, 1.25, 0, 2.5);
+      const demoVolume = parseClamped(req.query.demoVolume, 0.35, 0, 1.5);
+      const startOffsetSec = parseClamped(req.query.startOffsetSec, 0, 0, 30);
+      const delayMs = Math.round(startOffsetSec * 1000);
+
+      const allowedExts = new Set(['.mp3', '.wav', '.m4a', '.webm', '.ogg', '.aac', '.mp4', '.flac']);
+      const rawExt = typeof req.query.ext === 'string' ? req.query.ext.toLowerCase().trim() : '';
+      const safeExt = allowedExts.has(rawExt.startsWith('.') ? rawExt : `.${rawExt}`)
+        ? rawExt.startsWith('.')
+          ? rawExt
+          : `.${rawExt}`
+        : '.webm';
+
+      let tempDir: string | null = null;
+      const cleanupTemp = () => {
+        if (tempDir) {
+          fs.rm(tempDir, { recursive: true, force: true }, () => {});
+          tempDir = null;
+        }
+      };
+
+      try {
+        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'peacecheck-merge-'));
+        const voicePath = path.join(tempDir, `voice${safeExt}`);
+        const outputPath = path.join(tempDir, 'peace-check-full-demo-with-voiceover.mp4');
+        fs.writeFileSync(voicePath, audioBuf);
+
+        const voiceFilter =
+          `[1:a]aresample=48000,aformat=channel_layouts=stereo,` +
+          (delayMs > 0 ? `adelay=${delayMs}|${delayMs},` : '') +
+          `volume=${voiceVolume.toFixed(2)}[va]`;
+        const demoFilter =
+          `[0:a]aresample=48000,aformat=channel_layouts=stereo,` +
+          `volume=${demoVolume.toFixed(2)}[da]`;
+        const mixFilter =
+          demoVolume <= 0.001
+            ? `${voiceFilter};[va]apad,alimiter=limit=0.95[outa]`
+            : `${demoFilter};${voiceFilter};[da][va]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95[outa]`;
+
+        const args = [
+          '-y',
+          '-loglevel',
+          'error',
+          '-i',
+          baseVideoPath,
+          '-i',
+          voicePath,
+          '-filter_complex',
+          mixFilter,
+          '-map',
+          '0:v:0',
+          '-map',
+          '[outa]',
+          '-c:v',
+          'copy',
+          '-c:a',
+          'aac',
+          '-b:a',
+          '192k',
+          '-ar',
+          '48000',
+          '-ac',
+          '2',
+          '-shortest',
+          '-movflags',
+          '+faststart',
+          outputPath,
+        ];
+
+        execFile('ffmpeg', args, { timeout: 60000, maxBuffer: 1024 * 1024 * 4 }, (err) => {
+          if (err) {
+            console.error('Demo merge ffmpeg error:', err.message);
+            cleanupTemp();
+            if (!res.headersSent) {
+              res.status(422).json({
+                ok: false,
+                error:
+                  'Could not decode or combine that audio file. Try exporting as MP3, WAV, or M4A and try again.',
+              });
+            }
+            return;
+          }
+
+          res.setHeader('Content-Type', 'video/mp4');
+          res.setHeader(
+            'Content-Disposition',
+            'attachment; filename="peace-check-full-demo-with-voiceover.mp4"'
+          );
+          res.sendFile(outputPath, (sendErr) => {
+            if (sendErr) {
+              console.error('Demo merge send error:', sendErr.message);
+            }
+            cleanupTemp();
+          });
+        });
+      } catch (err) {
+        cleanupTemp();
+        const message = err instanceof Error ? err.message : 'Unexpected server merge error.';
+        res.status(500).json({ ok: false, error: message });
+      }
+    }
+  );
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

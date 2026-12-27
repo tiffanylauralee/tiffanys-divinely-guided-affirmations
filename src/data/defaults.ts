@@ -183,60 +183,69 @@ export const CHROMEBOOK_DIAGNOSTIC_COMMANDS = [
 
 export const AFFIRMATION_DROP_COPY: Record<
   number,
-  { affirmationText: string; scripture: string }
+  { title: string; affirmationText: string; scripture: string }
 > = {
   1: {
+    title: 'Morning Protection',
     affirmationText:
-      "I don't have to be at the finish line to be worthy of my peace. God is turning every ounce of this pain into power in real time.",
+      'I wake up covered, calm, and confident because God already went ahead of me to clear the path.',
     scripture:
-      '“We are hard pressed on every side, but not crushed; perplexed, but not in despair.” — 2 Corinthians 4:8',
+      '“The Lord himself goes before you and will be with you; he will never leave you nor forsake you.” — Deuteronomy 31:8',
   },
   2: {
+    title: 'Full Armor of God',
     affirmationText:
-      "Hermit mode isn't hiding—it's construction. I protect my energy without guilt while God rebuilds me behind closed doors.",
-    scripture: '“Be still, and know that I am God.” — Psalm 46:10',
+      'I put on the full armor of God today, and no weapon formed against my peace, my mind, or my focus shall prosper.',
+    scripture:
+      '“Put on the full armor of God, so that you can take your stand.” — Ephesians 6:11',
   },
   3: {
+    title: 'Listening to God',
     affirmationText:
-      'Secret eyes cannot stop an open door. I refuse to shrink just to make insecure people comfortable.',
-    scripture:
-      '“No weapon forged against you will prevail, and you will refute every tongue that accuses you.” — Isaiah 54:17',
+      'I speak directly to the Most High first, and I let His voice be the loudest voice I hear today.',
+    scripture: '“Be still, and know that I am God.” — Psalm 46:10',
   },
   4: {
+    title: 'Courage',
     affirmationText:
-      'I release the need to explain myself to people committed to misunderstanding me. My fruit speaks for itself.',
+      'I have the courage, I have the bravery, and I will take the next step even if my voice shakes.',
+    scripture:
+      '“Be strong and courageous. Do not be afraid; do not be discouraged.” — Joshua 1:9',
+  },
+  5: {
+    title: 'Protected Peace',
+    affirmationText:
+      'My circle is small. My peace is protected. And I do not give second chances to energy that does not align with my purpose.',
     scripture:
       '“Above all else, guard your heart, for everything you do flows from it.” — Proverbs 4:23',
   },
-  5: {
-    affirmationText:
-      'What was meant to bury me only planted me for my next level. My hands are clean and my next chapter is blessed.',
-    scripture:
-      '“You intended to harm me, but God intended it for good.” — Genesis 50:20',
-  },
   6: {
+    title: 'Emotional Independence',
     affirmationText:
-      'I inhale steady grace and exhale every anxious thought. Peace is my anchor in the middle of the storm.',
+      "I refuse to let anyone else's bad intentions or poor management dictate my emotional state or my future.",
     scripture:
       '“Peace I leave with you; my peace I give you.” — John 14:27',
   },
   7: {
+    title: 'Abundant Life',
     affirmationText:
-      'I am allowed to pause, soften my shoulders, and trust the pace God set for my life.',
+      'I am determined to have an abundant, beautiful life at any age. It is never too late to step into my true identity.',
     scripture:
-      '“Come to me, all you who are weary and burdened, and I will give you rest.” — Matthew 11:28',
+      '“I have come that they may have life, and have it to the full.” — John 10:10',
   },
   8: {
+    title: 'Divine Timing',
     affirmationText:
-      'Every delay is protection, not denial. I move forward with calm courage and a clear mind.',
+      'What is meant for me cannot be stolen, blocked, or delayed by anyone else. My gifts belong to me and God.',
     scripture:
       '“For I know the plans I have for you,” declares the Lord, “plans to prosper you and not to harm you.” — Jeremiah 29:11',
   },
   9: {
+    title: 'Main Character',
     affirmationText:
-      'My spirit is grounded, my heart is guarded, and I step back into my day walking in wisdom and peace.',
+      'I am the main character of the story God is writing, and I am walking completely out of the wilderness and straight into my vindication.',
     scripture:
-      '“And the peace of God, which transcends all understanding, will guard your hearts and your minds.” — Philippians 4:7',
+      '“See, I am doing a new thing! Now it springs up; do you not perceive it?” — Isaiah 43:19',
   },
 };
 
@@ -260,7 +269,7 @@ export const CLOUDFRONT_AUDIO_TRACKS: CloudFrontAudioTrack[] = [
     return {
       id: `cf-aff-${padded}`,
       dropId: num,
-      label: `Affirmation ${padded}`,
+      label: copy ? `${padded} · ${copy.title}` : `Affirmation ${padded}`,
       fileName: `affirmation_${padded}.mp3`,
       url: `${CLOUDFRONT_AUDIO_BASE_URL}/affirmation_${padded}.mp3`,
       category: 'affirmation' as const,

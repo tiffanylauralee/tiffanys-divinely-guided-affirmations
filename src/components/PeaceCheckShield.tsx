@@ -6,7 +6,9 @@ import {
   Check,
   Chrome,
   Copy,
+  Download,
   EyeOff,
+  Mic,
   Play,
   Radio,
   RefreshCw,
@@ -27,6 +29,7 @@ import {
   SmartSpectraSessionSnapshot,
 } from '../types';
 import { estimateOpticalPeriodRate } from '../utils/opticalEstimator';
+import { DemoVoiceoverModal } from './DemoVoiceoverModal';
 
 const AFFIRMATION_TRACKS = CLOUDFRONT_AUDIO_TRACKS.filter(
   (t): t is CloudFrontAudioTrack & { dropId: number } =>
@@ -92,6 +95,7 @@ export const PeaceCheckShield: React.FC = () => {
   const [lastHandshakeJson, setLastHandshakeJson] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [demoTriggered, setDemoTriggered] = useState<boolean>(false);
+  const [voiceoverOpen, setVoiceoverOpen] = useState<boolean>(false);
 
   // Explicit opt-in live camera & SmartSpectra state on the main screen
   const [consentChecked, setConsentChecked] = useState<boolean>(false);
@@ -634,7 +638,10 @@ export const PeaceCheckShield: React.FC = () => {
         try {
           await el.play();
           setIsPlaying(true);
-        } catch {
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
           setIsPlaying(false);
           setAudioError(
             `Auto-play was blocked for ${track.fileName}. Click Start Peace Check or Play / Next Affirmation to unlock audio.`
@@ -754,7 +761,10 @@ export const PeaceCheckShield: React.FC = () => {
       el.load();
       el.play()
         .then(() => setIsPlaying(true))
-        .catch(() => {
+        .catch((err) => {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
           setIsPlaying(false);
           setAudioError(
             `Could not auto-play ${next.fileName}. Click Play / Next Affirmation to stream from CloudFront.`
@@ -976,6 +986,22 @@ export const PeaceCheckShield: React.FC = () => {
               Reset Simulation
             </button>
           )}
+          <a
+            href="/src/assets/demo/peace-check-full-demo-with-voiceover.mp4"
+            download="peace-check-full-demo-with-voiceover.mp4"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-300 bg-white px-3.5 py-2 text-xs font-medium text-teal-800 hover:bg-teal-50 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download Full Demo (.mp4)
+          </a>
+          <button
+            type="button"
+            onClick={() => setVoiceoverOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Mic className="h-3.5 w-3.5" />
+            Add Voiceover
+          </button>
           <button
             type="button"
             disabled={busyAction === 'demo'}
@@ -1576,6 +1602,8 @@ export const PeaceCheckShield: React.FC = () => {
           </div>
         </div>
       )}
+
+      <DemoVoiceoverModal open={voiceoverOpen} onClose={() => setVoiceoverOpen(false)} />
     </div>
   );
 };

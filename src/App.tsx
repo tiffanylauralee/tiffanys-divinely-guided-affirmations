@@ -332,12 +332,12 @@ export default function App() {
         </main>
 
         <footer className="border-t border-slate-200 bg-white px-6 py-4">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+          <div className="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5 text-xs text-slate-500">
             <p>
               <strong className="font-semibold text-slate-700">Wellbeing Notice:</strong>{' '}
               Peace Check • SmartSpectra Shield is designed strictly for general mindfulness, stress awareness, and digital wellbeing—not medical diagnosis, treatment, or clinical decision-making.
             </p>
-            <p className="shrink-0">
+            <p className="shrink-0 whitespace-nowrap">
               Opt-in camera only · No video or biometric data stored.
             </p>
           </div>
