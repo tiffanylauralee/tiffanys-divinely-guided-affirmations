@@ -3,7 +3,6 @@
 Part of the **Tiffany Voice / Healing Out Loud** wellness ecosystem, **Peace Check • SmartSpectra Shield** connects contactless wellness sensing from `@smartspectra/node-sdk` with a Manifest V3 Chrome extension (*Peace Check & Reframe*) and the live *Tiffany's Voice* Amazon Alexa skill.
 
 - **Demo Video (2:37):** https://youtu.be/qu66Xpv56aY
-- **Live Web Companion Preview:** https://ais-pre-o2sbrvpwolwv5243bxbeyz-179123288700.us-east1.run.app
 - **GitHub Repository:** https://github.com/tiffanylauralee/tiffanys-divinely-guided-affirmations
 
 > **Wellbeing Notice:** This project is designed strictly for general mindfulness, stress awareness, and digital wellbeing. It is **not** intended for medical diagnosis, treatment, or clinical decision-making.
@@ -86,7 +85,6 @@ All bridge routes enable CORS for `chrome-extension://` requests:
 
 - **Demo Video (2:37):** https://youtu.be/qu66Xpv56aY
 - **GitHub Repository:** https://github.com/tiffanylauralee/tiffanys-divinely-guided-affirmations
-- **Live Web Companion Preview:** https://ais-pre-o2sbrvpwolwv5243bxbeyz-179123288700.us-east1.run.app
 - **Shared CloudFront Audio Library:** https://d395xot9dm10yg.cloudfront.net (`greeting.mp3`, `affirmation_01.mp3`–`affirmation_09.mp3`, `goodbye.mp3`)
 - **Live Amazon Alexa Skill:** Say *"Alexa, open Tiffany's voice"* (Amazon Alexa Skills Store)
 - **Chrome Extension (Manifest V3):** Included in [`chrome-extension/`](./chrome-extension/)
